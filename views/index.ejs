@@ -1,0 +1,40 @@
+<%- include('partials/header', { title: 'Inicio - RFcheckList2' }) %>
+
+<div class="container mt-5">
+  <div class="row">
+    <div class="col-md-8 mx-auto">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h2 class="mb-0"><i class="bi bi-house"></i> Bienvenido a RFcheckList2</h2>
+        </div>
+        <div class="card-body">
+          <p class="lead">Sistema de gestión de listas de verificación para control de calidad.</p>
+          <div class="row mt-4">
+            <div class="col-md-6">
+              <div class="card bg-light">
+                <div class="card-body text-center">
+                  <i class="bi bi-clipboard-check h1 text-primary"></i>
+                  <h5>Checklists</h5>
+                  <p>Gestiona tus listas de verificación</p>
+                  <a href="/checklists" class="btn btn-primary">Ver Checklists</a>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="card bg-light">
+                <div class="card-body text-center">
+                  <i class="bi bi-graph-up h1 text-success"></i>
+                  <h5>Dashboard</h5>
+                  <p>Estadísticas y reportes</p>
+                  <a href="/dashboard" class="btn btn-success">Ver Dashboard</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,1055 @@
+<%- include('partials/header', { title: 'Registrar Proyecto - RFcheckList2' })
+%> <%- include('partials/navbar') %>
+
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-md-10 mx-auto">
+      
+      <!-- Mensajes de éxito/error -->
+      <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('success')) {
+          const alertHtml = `
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+              <i class="bi bi-check-circle"></i> ¡Proyecto creado exitosamente!
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          `;
+          document.addEventListener('DOMContentLoaded', function() {
+            document.querySelector('.container .row .col-md-10').insertAdjacentHTML('afterbegin', alertHtml);
+          });
+        }
+        if (urlParams.get('error')) {
+          const errorMessage = decodeURIComponent(urlParams.get('error'));
+          const alertHtml = `
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">
+              <i class="bi bi-exclamation-triangle"></i> ${errorMessage}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          `;
+          document.addEventListener('DOMContentLoaded', function() {
+            document.querySelector('.container .row .col-md-10').insertAdjacentHTML('afterbegin', alertHtml);
+          });
+        }
+      </script>
+
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h3 class="mb-0">
+            <i class="bi bi-plus-circle"></i> Registrar Nuevo Proyecto
+          </h3>
+        </div>
+        <div class="card-body">
+          <form id="projectForm" method="POST" action="/create-project">
+            <!-- Información básica del proyecto -->
+            <div class="row mb-4">
+              <div class="col-12">
+                <h5 class="text-primary border-bottom pb-2">
+                  <i class="bi bi-info-circle"></i> Información del Proyecto
+                </h5>
+              </div>
+
+              <div class="col-md-8">
+                <div class="mb-3">
+                  <label for="projectName" class="form-label fw-bold"
+                    >Nombre del Proyecto *</label
+                  >
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="projectName"
+                    name="projectName"
+                    placeholder="Ej: Sistema de Gestión de Inventarios"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="mb-3">
+                  <label for="projectCode" class="form-label fw-bold"
+                    >Código del Proyecto</label
+                  >
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="projectCode"
+                    name="projectCode"
+                    placeholder="Ej: SGI-2025-001"
+                  />
+                </div>
+              </div>
+
+              <div class="col-md-12">
+                <div class="mb-3">
+                  <label for="description" class="form-label fw-bold"
+                    >Descripción</label
+                  >
+                  <textarea
+                    class="form-control"
+                    id="description"
+                    name="description"
+                    rows="3"
+                    placeholder="Breve descripción del proyecto y sus objetivos principales..."
+                  ></textarea>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="startDate" class="form-label fw-bold"
+                    >Fecha de Inicio</label
+                  >
+                  <input
+                    type="date"
+                    class="form-control"
+                    id="startDate"
+                    name="startDate"
+                  />
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="mb-3">
+                  <label for="endDate" class="form-label fw-bold"
+                    >Fecha Estimada de Finalización</label
+                  >
+                  <input
+                    type="date"
+                    class="form-control"
+                    id="endDate"
+                    name="endDate"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Sección de Integrantes -->
+            <div class="row mb-4">
+              <div class="col-12">
+                <h5 class="text-primary border-bottom pb-2">
+                  <i class="bi bi-people"></i> Integrantes del Equipo
+                </h5>
+              </div>
+
+              <div class="col-12">
+                <div id="teamMembers">
+                  <div class="member-row mb-3 p-3 border rounded bg-light">
+                    <div class="row align-items-center">
+                      <div class="col-md-4">
+                        <label class="form-label fw-bold"
+                          >Nombre Completo *</label
+                        >
+                        <input
+                          type="text"
+                          class="form-control"
+                          name="members[0][name]"
+                          placeholder="Ej: Juan Pérez García"
+                          required
+                        />
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label fw-bold">Rol</label>
+                        <select class="form-select" name="members[0][role]">
+                          <option value="">Seleccionar rol</option>
+                          <option value="project_manager">
+                            Project Manager
+                          </option>
+                          <option value="developer">Desarrollador</option>
+                          <option value="designer">Diseñador</option>
+                          <option value="tester">Tester/QA</option>
+                          <option value="analyst">Analista</option>
+                          <option value="architect">Arquitecto</option>
+                          <option value="other">Otro</option>
+                        </select>
+                      </div>
+                      <div class="col-md-3">
+                        <label class="form-label fw-bold">Email</label>
+                        <input
+                          type="email"
+                          class="form-control"
+                          name="members[0][email]"
+                          placeholder="juan@ejemplo.com"
+                        />
+                      </div>
+                      <div class="col-md-2">
+                        <label class="form-label invisible">Acción</label>
+                        <button
+                          type="button"
+                          class="btn btn-outline-danger w-100 remove-member"
+                          disabled
+                        >
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn btn-outline-primary"
+                  id="addMember"
+                >
+                  <i class="bi bi-plus-circle"></i> Agregar Integrante
+                </button>
+              </div>
+            </div>
+
+            <!-- Sección de Requisitos Funcionales -->
+            <div class="row mb-4">
+              <div class="col-12">
+                <h5 class="text-primary border-bottom pb-2">
+                  <i class="bi bi-list-check"></i> Requisitos Funcionales
+                </h5>
+                <p class="text-muted small">
+                  Defina los requisitos funcionales que serán revisados durante
+                  el desarrollo del proyecto.
+                </p>
+              </div>
+
+              <div class="col-12">
+                <div id="requirements" class="accordion">
+                  <div class="requirement-row accordion-item mb-3">
+                    <h2 class="accordion-header">
+                      <div class="accordion-button collapsed bg-light border-0" type="button" data-bs-toggle="collapse" data-bs-target="#requirement-0" aria-expanded="false" aria-controls="requirement-0">
+                        <div class="row w-100 align-items-center me-3">
+                          <div class="col-md-2">
+                            <label class="form-label fw-bold small">ID Requisito</label>
+                            <input
+                              type="text"
+                              class="form-control form-control-sm"
+                              name="requirements[0][id]"
+                              placeholder="RF-AAA-01"
+                              value="RF-AAA-01"
+                              onclick="event.stopPropagation()"
+                            />
+                          </div>
+                          <div class="col-md-6">
+                            <label class="form-label fw-bold small">Título *</label>
+                            <input
+                              type="text"
+                              class="form-control form-control-sm"
+                              name="requirements[0][title]"
+                              placeholder="Ej: Login de usuarios"
+                              required
+                              onclick="event.stopPropagation()"
+                            />
+                          </div>
+                          <div class="col-md-2">
+                            <label class="form-label fw-bold small">Prioridad</label>
+                            <select
+                              class="form-select form-select-sm"
+                              name="requirements[0][priority]"
+                              onclick="event.stopPropagation()"
+                            >
+                              <option value="high">Alta</option>
+                              <option value="medium" selected>Media</option>
+                              <option value="low">Baja</option>
+                            </select>
+                          </div>
+                          <div class="col-md-2">
+                            <label class="form-label invisible small">Acción</label>
+                            <button
+                              type="button"
+                              class="btn btn-outline-danger btn-sm w-100 remove-requirement"
+                              disabled
+                              onclick="event.stopPropagation()"
+                            >
+                              <i class="bi bi-trash"></i>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </h2>
+                    <div id="requirement-0" class="accordion-collapse collapse" data-bs-parent="#requirements">
+                      <div class="accordion-body">
+                        <div class="row">
+                          <div class="col-12">
+                            <label class="form-label fw-bold">Descripción detallada</label>
+                            <textarea
+                              class="form-control"
+                              name="requirements[0][description]"
+                              rows="4"
+                              placeholder="Escriba aquí la descripción completa del requisito funcional, incluyendo criterios de aceptación, reglas de negocio y cualquier información relevante..."
+                            ></textarea>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary"
+                    id="addRequirement"
+                  >
+                    <i class="bi bi-plus-circle"></i> Agregar Requisito
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-outline-success"
+                    id="pasteRequirements"
+                    data-bs-toggle="modal"
+                    data-bs-target="#pasteModal"
+                  >
+                    <i class="bi bi-clipboard-plus"></i> Pegar Listado de
+                    Requisitos
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Configuración adicional -->
+            <div class="row mb-4">
+              <div class="col-12">
+                <h5 class="text-primary border-bottom pb-2">
+                  <i class="bi bi-gear"></i> Configuración del Proyecto
+                </h5>
+              </div>
+
+              <div class="col-md-4">
+                <div class="mb-3">
+                  <label for="status" class="form-label fw-bold"
+                    >Estado Inicial</label
+                  >
+                  <select class="form-select" id="status" name="status">
+                    <option value="planning" selected>Planificación</option>
+                    <option value="in_progress">En Progreso</option>
+                    <option value="review">En Revisión</option>
+                    <option value="completed">Completado</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="mb-3">
+                  <label for="methodology" class="form-label fw-bold"
+                    >Metodología</label
+                  >
+                  <select
+                    class="form-select"
+                    id="methodology"
+                    name="methodology"
+                  >
+                    <option value="">Seleccionar metodología</option>
+                    <option value="scrum">Scrum</option>
+                    <option value="kanban">Kanban</option>
+                    <option value="waterfall">Cascada</option>
+                    <option value="agile">Ágil</option>
+                    <option value="other">Otra</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="col-md-4">
+                <div class="mb-3">
+                  <label for="technology" class="form-label fw-bold"
+                    >Tecnología Principal</label
+                  >
+                  <input
+                    type="text"
+                    class="form-control"
+                    id="technology"
+                    name="technology"
+                    placeholder="Ej: Node.js, React, Python..."
+                  />
+                </div>
+              </div>
+            </div>
+
+            <!-- Botones de acción -->
+            <div class="row">
+              <div class="col-12">
+                <hr />
+                <div class="d-flex justify-content-between">
+                  <a href="/projects" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Volver a Proyectos
+                  </a>
+                  <div>
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary me-2"
+                      id="previewBtn"
+                    >
+                      <i class="bi bi-eye"></i> Vista Previa
+                    </button>
+                    <button type="submit" class="btn btn-success">
+                      <i class="bi bi-save"></i> Registrar Proyecto
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Pegar Requisitos -->
+<div class="modal fade" id="pasteModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="bi bi-clipboard-plus"></i> Pegar Listado de Requisitos desde
+          Excel
+        </h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-info">
+          <i class="bi bi-info-circle"></i>
+          <strong>Instrucciones:</strong>
+          <ul class="mb-0 mt-2">
+            <li>
+              Copia las filas de Excel (Ctrl+C) con formato:
+              <code>RF-ABC-01 | Nombre del requisito</code>
+            </li>
+            <li>También acepta formato simple: <code>RF-ABC Nombre del requisito</code></li>
+            <li>Donde ABC son tres letras y 01, 02... son números consecutivos</li>
+            <li>Pega el contenido en el área de texto a continuación</li>
+            <li>
+              El sistema identificará automáticamente el ID estructurado y lo separará del título
+            </li>
+            <li>Si no encuentra ID al inicio, continuará la numeración automáticamente</li>
+            <li>Todos los requisitos tendrán prioridad "Media" por defecto</li>
+          </ul>
+        </div>
+
+        <div class="mb-3">
+          <label for="pasteArea" class="form-label fw-bold">
+            <i class="bi bi-clipboard"></i> Contenido de Excel:
+          </label>
+          <textarea
+            class="form-control"
+            id="pasteArea"
+            rows="8"
+            placeholder="Pega aquí el contenido copiado de Excel. Ejemplo:
+RF-AUT-01	Login de usuarios
+RF-AUT-02	Registro de nuevos usuarios  
+RF-SEG-01	Recuperación de contraseña
+RF-SEG-02	Gestión de perfiles de usuario"
+          ></textarea>
+        </div>
+
+        <div class="mb-3">
+          <h6 class="text-primary">Vista Previa:</h6>
+          <div
+            id="previewRequirements"
+            class="border rounded p-3 bg-light"
+            style="max-height: 200px; overflow-y: auto"
+          >
+            <small class="text-muted"
+              >Pega contenido arriba para ver la vista previa...</small
+            >
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label class="form-label fw-bold"
+                >Opciones de Procesamiento:</label
+              >
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="autoGenerateIds"
+                  checked
+                />
+                <label class="form-check-label" for="autoGenerateIds">
+                  Auto-generar IDs si no se detectan
+                </label>
+              </div>
+              <div class="form-check">
+                <input
+                  class="form-check-input"
+                  type="checkbox"
+                  id="replaceExisting"
+                />
+                <label class="form-check-label" for="replaceExisting">
+                  Reemplazar requisitos existentes
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="mb-3">
+              <label for="defaultPriority" class="form-label fw-bold"
+                >Prioridad por defecto:</label
+              >
+              <select class="form-select" id="defaultPriority">
+                <option value="high">Alta</option>
+                <option value="medium" selected>Media</option>
+                <option value="low">Baja</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <div class="text-start me-auto">
+          <small class="text-muted">
+            <i class="bi bi-lightbulb"></i>
+            <span id="detectedCount">0</span> requisitos detectados
+          </small>
+        </div>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          class="btn btn-success"
+          id="processPastedRequirements"
+          disabled
+        >
+          <i class="bi bi-check-circle"></i> Procesar Requisitos
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Vista Previa -->
+<div class="modal fade" id="previewModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Vista Previa del Proyecto</h5>
+        <button
+          type="button"
+          class="btn-close"
+          data-bs-dismiss="modal"
+        ></button>
+      </div>
+      <div class="modal-body" id="previewContent">
+        <!-- Contenido generado dinámicamente -->
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+          Cerrar
+        </button>
+        <button
+          type="button"
+          class="btn btn-primary"
+          onclick="$('#projectForm').submit()"
+        >
+          Confirmar y Registrar
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    let memberCount = 1;
+    let requirementCount = 1;
+
+    // Agregar integrante
+    document.getElementById("addMember").addEventListener("click", function () {
+      const memberHtml = `
+      <div class="member-row mb-3 p-3 border rounded bg-light">
+        <div class="row align-items-center">
+          <div class="col-md-4">
+            <label class="form-label fw-bold">Nombre Completo *</label>
+            <input type="text" class="form-control" name="members[${memberCount}][name]" 
+                   placeholder="Ej: María González López" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Rol</label>
+            <select class="form-select" name="members[${memberCount}][role]">
+              <option value="">Seleccionar rol</option>
+              <option value="project_manager">Project Manager</option>
+              <option value="developer">Desarrollador</option>
+              <option value="designer">Diseñador</option>
+              <option value="tester">Tester/QA</option>
+              <option value="analyst">Analista</option>
+              <option value="architect">Arquitecto</option>
+              <option value="other">Otro</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label fw-bold">Email</label>
+            <input type="email" class="form-control" name="members[${memberCount}][email]" 
+                   placeholder="maria@ejemplo.com">
+          </div>
+          <div class="col-md-2">
+            <label class="form-label invisible">Acción</label>
+            <button type="button" class="btn btn-outline-danger w-100 remove-member">
+              <i class="bi bi-trash"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    `;
+      document
+        .getElementById("teamMembers")
+        .insertAdjacentHTML("beforeend", memberHtml);
+      memberCount++;
+      updateRemoveButtons();
+    });
+
+    // Agregar requisito
+    document
+      .getElementById("addRequirement")
+      .addEventListener("click", function () {
+        const requirementHtml = `
+      <div class="requirement-row accordion-item mb-3">
+        <h2 class="accordion-header">
+          <div class="accordion-button collapsed bg-light border-0" type="button" data-bs-toggle="collapse" data-bs-target="#requirement-${requirementCount}" aria-expanded="false" aria-controls="requirement-${requirementCount}">
+            <div class="row w-100 align-items-center me-3">
+              <div class="col-md-2">
+                <label class="form-label fw-bold small">ID Requisito</label>
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  name="requirements[${requirementCount}][id]"
+                  placeholder="RF-${String(requirementCount + 1).padStart(3, "0")}"
+                  value="RF-${String(requirementCount + 1).padStart(3, "0")}"
+                  onclick="event.stopPropagation()"
+                />
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-bold small">Título *</label>
+                <input
+                  type="text"
+                  class="form-control form-control-sm"
+                  name="requirements[${requirementCount}][title]"
+                  placeholder="Ej: Gestión de usuarios"
+                  required
+                  onclick="event.stopPropagation()"
+                />
+              </div>
+              <div class="col-md-2">
+                <label class="form-label fw-bold small">Prioridad</label>
+                <select
+                  class="form-select form-select-sm"
+                  name="requirements[${requirementCount}][priority]"
+                  onclick="event.stopPropagation()"
+                >
+                  <option value="high">Alta</option>
+                  <option value="medium" selected>Media</option>
+                  <option value="low">Baja</option>
+                </select>
+              </div>
+              <div class="col-md-2">
+                <label class="form-label invisible small">Acción</label>
+                <button
+                  type="button"
+                  class="btn btn-outline-danger btn-sm w-100 remove-requirement"
+                  onclick="event.stopPropagation()"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        </h2>
+        <div id="requirement-${requirementCount}" class="accordion-collapse collapse" data-bs-parent="#requirements">
+          <div class="accordion-body">
+            <div class="row">
+              <div class="col-12">
+                <label class="form-label fw-bold">Descripción detallada</label>
+                <textarea
+                  class="form-control"
+                  name="requirements[${requirementCount}][description]"
+                  rows="4"
+                  placeholder="Escriba aquí la descripción completa del requisito funcional, incluyendo criterios de aceptación, reglas de negocio y cualquier información relevante..."
+                ></textarea>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+        document
+          .getElementById("requirements")
+          .insertAdjacentHTML("beforeend", requirementHtml);
+        requirementCount++;
+        updateRemoveButtons();
+      });
+
+    // Eliminar integrante/requisito
+    document.addEventListener("click", function (e) {
+      if (e.target.closest(".remove-member")) {
+        e.target.closest(".member-row").remove();
+        updateRemoveButtons();
+      }
+      if (e.target.closest(".remove-requirement")) {
+        e.target.closest(".requirement-row").remove();
+        updateRemoveButtons();
+      }
+    });
+
+    // Vista previa
+    document
+      .getElementById("previewBtn")
+      .addEventListener("click", function () {
+        generatePreview();
+        new bootstrap.Modal(document.getElementById("previewModal")).show();
+      });
+
+  // Funcionalidad de pegar requisitos
+  const pasteArea = document.getElementById("pasteArea");
+  const previewRequirements = document.getElementById("previewRequirements");
+  const detectedCount = document.getElementById("detectedCount");
+  const processBtn = document.getElementById("processPastedRequirements");
+
+  let parsedRequirements = [];
+
+  // Función para obtener el último número de requisito usado
+  function getLastRequirementNumber() {
+    const existingRequirements = document.querySelectorAll('input[name*="[id]"]');
+    let maxNumber = 0;
+    
+    existingRequirements.forEach(input => {
+      const value = input.value;
+      // Buscar patrón RF-ABC-YY (3 letras + 2 números)
+      const match = value.match(/^RF-[A-Z]{3}-(\d{2})$/);
+      if (match) {
+        const number = parseInt(match[1]);
+        maxNumber = Math.max(maxNumber, number);
+      }
+    });
+    
+    return maxNumber;
+  }
+
+  // Función para generar letras del módulo basado en el número
+  function getModuleLetters(number) {
+    // Genera combinaciones de letras: AAA, AAB, AAC, ... ZZZ
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    const moduleIndex = Math.floor((number - 1) / 100); // Cada 100 números cambia el módulo
+    
+    let result = '';
+    let index = moduleIndex;
+    
+    // Generar 3 letras
+    for (let i = 0; i < 3; i++) {
+      result = letters[index % 26] + result;
+      index = Math.floor(index / 26);
+    }
+    
+    return result.padStart(3, 'A');
+  }    pasteArea.addEventListener("input", function () {
+      parsePastedContent();
+    });
+
+    function parsePastedContent() {
+      const content = pasteArea.value.trim();
+      parsedRequirements = [];
+
+      if (!content) {
+        previewRequirements.innerHTML =
+          '<small class="text-muted">Pega contenido arriba para ver la vista previa...</small>';
+        detectedCount.textContent = "0";
+        processBtn.disabled = true;
+        return;
+      }
+
+      const lines = content.split("\n").filter((line) => line.trim());
+      let previewHtml = "";
+      
+      // Obtener el último número usado para continuación automática
+      let lastNumber = getLastRequirementNumber();
+
+      lines.forEach((line, index) => {
+        const trimmedLine = line.trim();
+        if (!trimmedLine) return;
+
+        let id = "";
+        let title = "";
+
+        // Detectar formato RF-ABC-01 al inicio de la línea (3 letras + 2 números)
+        const rfPattern = /^(RF-[A-Z]{3}-\d{2})\s*(.*)$/;
+        const rfMatch = trimmedLine.match(rfPattern);
+        
+        if (rfMatch) {
+          id = rfMatch[1];
+          title = rfMatch[2].trim();
+        }
+        // Detectar formato RF-ABC al inicio de la línea (3 letras sin números)
+        else {
+          const rfSimplePattern = /^(RF-[A-Z]{3})\s*(.*)$/;
+          const rfSimpleMatch = trimmedLine.match(rfSimplePattern);
+          
+          if (rfSimpleMatch) {
+            id = rfSimpleMatch[1];
+            title = rfSimpleMatch[2].trim();
+          }
+          // Formato con tab: "RF-ABC-01	Título del requisito"
+          else if (trimmedLine.includes("\t")) {
+            const parts = trimmedLine.split("\t");
+            const potentialId = parts[0].trim();
+            // Verificar si la primera parte es un ID válido (3 letras)
+            if (potentialId.match(/^RF-[A-Z]{3}(-\d{2})?$/)) {
+              id = potentialId;
+              title = parts.slice(1).join(" ").trim();
+            } else {
+              title = trimmedLine;
+            }
+          }
+          // Formato con pipe: "RF-ABC-01 | Título del requisito"
+          else if (trimmedLine.includes("|")) {
+            const parts = trimmedLine.split("|");
+            const potentialId = parts[0].trim();
+            if (potentialId.match(/^RF-[A-Z]{3}(-\d{2})?$/)) {
+              id = potentialId;
+              title = parts.slice(1).join("|").trim();
+            } else {
+              title = trimmedLine;
+            }
+          }
+          // Formato con espacios múltiples: "RF-ABC-01    Título del requisito"
+          else if (trimmedLine.match(/^RF-[A-Z]{3}(-\d{2})?\s{2,}/)) {
+            const match = trimmedLine.match(/^(RF-[A-Z]{3}(-\d{2})?)\s{2,}(.+)$/);
+            if (match) {
+              id = match[1];
+              title = match[3];
+            }
+          }
+          // Formato con un espacio: "RF-ABC-01 Título del requisito"
+          else if (trimmedLine.match(/^RF-[A-Z]{3}(-\d{2})?\s/)) {
+            const match = trimmedLine.match(/^(RF-[A-Z]{3}(-\d{2})?)\s(.+)$/);
+            if (match) {
+              id = match[1];
+              title = match[3];
+            }
+          }
+          // Solo texto, auto-generar ID si está habilitado
+          else {
+            title = trimmedLine;
+          }
+        }
+
+        // Si no se encontró ID y está habilitada la auto-generación
+        if (!id && document.getElementById("autoGenerateIds").checked) {
+          lastNumber++;
+          // Generar ID en formato RF-ABC-YY donde ABC son letras y YY números consecutivos
+          const moduleLetters = getModuleLetters(lastNumber);
+          const subNumber = String(lastNumber % 100 || (lastNumber % 100 === 0 ? 100 : lastNumber % 100)).padStart(2, "0");
+          id = `RF-${moduleLetters}-${subNumber}`;
+        }
+
+        if (title) {
+          const requirement = {
+            id: id || `REQ-${index + 1}`,
+            title: title,
+            description: "",
+            priority: document.getElementById("defaultPriority").value,
+          };
+
+          parsedRequirements.push(requirement);
+
+          previewHtml += `
+          <div class="border-bottom pb-2 mb-2">
+            <div class="d-flex justify-content-between align-items-start">
+              <div>
+                <span class="badge bg-primary">${requirement.id}</span>
+                <strong class="ms-2">${requirement.title}</strong>
+              </div>
+              <span class="badge bg-secondary">${
+                requirement.priority === "high"
+                  ? "Alta"
+                  : requirement.priority === "medium"
+                  ? "Media"
+                  : "Baja"
+              }</span>
+            </div>
+          </div>
+        `;
+        }
+      });
+
+      if (parsedRequirements.length > 0) {
+        previewRequirements.innerHTML = previewHtml;
+        detectedCount.textContent = parsedRequirements.length;
+        processBtn.disabled = false;
+      } else {
+        previewRequirements.innerHTML =
+          '<small class="text-warning">No se detectaron requisitos válidos. Verifica el formato.</small>';
+        detectedCount.textContent = "0";
+        processBtn.disabled = true;
+      }
+    }
+
+    // Procesar requisitos pegados
+    processBtn.addEventListener("click", function () {
+      if (parsedRequirements.length === 0) return;
+
+      const replaceExisting =
+        document.getElementById("replaceExisting").checked;
+
+      if (replaceExisting) {
+        // Limpiar requisitos existentes
+        document.getElementById("requirements").innerHTML = "";
+        requirementCount = 0;
+      }
+
+      // Agregar cada requisito parseado
+      parsedRequirements.forEach((req, index) => {
+        const currentIndex = replaceExisting ? index : requirementCount;
+
+        const requirementHtml = `
+        <div class="requirement-row accordion-item mb-3">
+          <h2 class="accordion-header">
+            <div class="accordion-button collapsed bg-light border-0" type="button" data-bs-toggle="collapse" data-bs-target="#requirement-${currentIndex}" aria-expanded="false" aria-controls="requirement-${currentIndex}">
+              <div class="row w-100 align-items-center me-3">
+                <div class="col-md-2">
+                  <label class="form-label fw-bold small">ID Requisito</label>
+                  <input
+                    type="text"
+                    class="form-control form-control-sm"
+                    name="requirements[${currentIndex}][id]"
+                    value="${req.id}"
+                    onclick="event.stopPropagation()"
+                  />
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label fw-bold small">Título *</label>
+                  <input
+                    type="text"
+                    class="form-control form-control-sm"
+                    name="requirements[${currentIndex}][title]"
+                    value="${req.title}"
+                    required
+                    onclick="event.stopPropagation()"
+                  />
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label fw-bold small">Prioridad</label>
+                  <select
+                    class="form-select form-select-sm"
+                    name="requirements[${currentIndex}][priority]"
+                    onclick="event.stopPropagation()"
+                  >
+                    <option value="high" ${req.priority === 'high' ? 'selected' : ''}>Alta</option>
+                    <option value="medium" ${req.priority === 'medium' ? 'selected' : ''}>Media</option>
+                    <option value="low" ${req.priority === 'low' ? 'selected' : ''}>Baja</option>
+                  </select>
+                </div>
+                <div class="col-md-2">
+                  <label class="form-label invisible small">Acción</label>
+                  <button
+                    type="button"
+                    class="btn btn-outline-danger btn-sm w-100 remove-requirement"
+                    onclick="event.stopPropagation()"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </h2>
+          <div id="requirement-${currentIndex}" class="accordion-collapse collapse" data-bs-parent="#requirements">
+            <div class="accordion-body">
+              <div class="row">
+                <div class="col-12">
+                  <label class="form-label fw-bold">Descripción detallada</label>
+                  <textarea
+                    class="form-control"
+                    name="requirements[${currentIndex}][description]"
+                    rows="4"
+                    placeholder="Escriba aquí la descripción completa del requisito funcional, incluyendo criterios de aceptación, reglas de negocio y cualquier información relevante..."
+                  >${req.description}</textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      
+      document
+        .getElementById("requirements")
+        .insertAdjacentHTML("beforeend", requirementHtml);
+      requirementCount++;
+    });
+
+    // Actualizar botones de eliminar
+    updateRemoveButtons();
+
+    // Limpiar modal
+    pasteArea.value = "";
+    parsedRequirements = [];
+    previewRequirements.innerHTML =
+      '<small class="text-muted">Pega contenido arriba para ver la vista previa...</small>';
+    detectedCount.textContent = "0";
+    processBtn.disabled = true;
+
+    // Cerrar modal
+    bootstrap.Modal.getInstance(document.getElementById("pasteModal")).hide();
+
+    // Mostrar mensaje de éxito
+    const alertHtml = `
+      <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="bi bi-check-circle"></i> Se agregaron ${parsedRequirements.length} requisitos exitosamente.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    `;
+    document
+      .querySelector(".container")
+      .insertAdjacentHTML("afterbegin", alertHtml);
+  });
+
+    function updateRemoveButtons() {
+      const memberRows = document.querySelectorAll(".member-row");
+      const requirementRows = document.querySelectorAll(".requirement-row");
+
+      memberRows.forEach((row, index) => {
+        const btn = row.querySelector(".remove-member");
+        btn.disabled = memberRows.length === 1;
+      });
+
+      requirementRows.forEach((row, index) => {
+        const btn = row.querySelector(".remove-requirement");
+        btn.disabled = requirementRows.length === 1;
+      });
+    }
+
+    function generatePreview() {
+      const formData = new FormData(document.getElementById("projectForm"));
+      const data = Object.fromEntries(formData);
+
+      // Generar HTML de vista previa
+      let previewHtml = `
+      <div class="row mb-3">
+        <div class="col-md-8">
+          <h5 class="text-primary">${data.projectName || "Sin nombre"}</h5>
+          <p class="text-muted">${data.description || "Sin descripción"}</p>
+        </div>
+        <div class="col-md-4 text-end">
+          <span class="badge bg-primary">${
+            data.projectCode || "Sin código"
+          }</span>
+        </div>
+      </div>
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <strong>Inicio:</strong> ${data.startDate || "No definido"}
+        </div>
+        <div class="col-md-6">
+          <strong>Fin estimado:</strong> ${data.endDate || "No definido"}
+        </div>
+      </div>
+    `;
+
+      document.getElementById("previewContent").innerHTML = previewHtml;
+    }
+
+    // Inicializar
+    updateRemoveButtons();
+  });
+</script>
+
+<%- include('partials/footer') %>
