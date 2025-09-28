@@ -146,7 +146,6 @@ projectSchema.pre('save', function(next) {
 });
 
 // Índices para mejorar performance
-projectSchema.index({ projectCode: 1 });
 projectSchema.index({ status: 1 });
 projectSchema.index({ createdBy: 1 });
 projectSchema.index({ 'requirements.id': 1 });

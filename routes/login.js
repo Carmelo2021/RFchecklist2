@@ -1,6 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const Project = require('../models/Project');
+const DashboardService = require('../services/DashboardService');
 
 router.get('/', (req, res) => {
   res.render('login');
@@ -12,8 +13,68 @@ router.get('/registro', (req, res) => {
 });
 
 // Ruta para el dashboard
-router.get('/dashboard', (req, res) => {
-  res.render('dashboard');
+router.get('/dashboard', async (req, res) => {
+  try {
+    const { status } = req.query;
+    
+    // Obtener estadísticas generales
+    const stats = await DashboardService.getGeneralStats();
+    
+    // Obtener proyectos con información procesada
+    let projects = await DashboardService.getProjectsWithStats();
+    
+    // Aplicar filtro si se especifica
+    if (status && status !== 'all') {
+      projects = projects.filter(project => project.status === status);
+    }
+
+    res.render('dashboard', { 
+      projects, 
+      stats,
+      currentFilter: status || 'all',
+      error: null
+    });
+    
+  } catch (error) {
+    console.error('Error al cargar dashboard:', error);
+    res.render('dashboard', { 
+      projects: [], 
+      stats: { 
+        totalProjects: 0, 
+        completedProjects: 0, 
+        inProgressProjects: 0,
+        planningProjects: 0,
+        reviewProjects: 0,
+        totalRequirements: 0 
+      },
+      currentFilter: 'all',
+      error: 'Error al cargar los proyectos'
+    });
+  }
+});
+
+// API para filtrar proyectos (AJAX)
+router.get('/api/projects', async (req, res) => {
+  try {
+    const filters = req.query;
+    const projects = await DashboardService.getFilteredProjects(filters);
+    const processedProjects = projects.map(project => {
+      return DashboardService.processProjectForAPI(project);
+    });
+    
+    res.json({
+      success: true,
+      projects: processedProjects,
+      count: processedProjects.length
+    });
+    
+  } catch (error) {
+    console.error('Error en API de proyectos:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Error al obtener proyectos'
+    });
+  }
 });
 
 // Ruta para procesar el formulario de crear proyecto

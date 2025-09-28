@@ -33,7 +33,7 @@
               <div class="d-flex align-items-center">
                 <div class="flex-grow-1">
                   <h6 class="card-title mb-1">Total Proyectos</h6>
-                  <h3 class="mb-0">12</h3>
+                  <h3 class="mb-0"><%= stats.totalProjects %></h3>
                 </div>
                 <div class="ms-3">
                   <i class="bi bi-folder-fill display-6"></i>
@@ -48,7 +48,7 @@
               <div class="d-flex align-items-center">
                 <div class="flex-grow-1">
                   <h6 class="card-title mb-1">Completados</h6>
-                  <h3 class="mb-0">5</h3>
+                  <h3 class="mb-0"><%= stats.completedProjects %></h3>
                 </div>
                 <div class="ms-3">
                   <i class="bi bi-check-circle-fill display-6"></i>
@@ -63,7 +63,7 @@
               <div class="d-flex align-items-center">
                 <div class="flex-grow-1">
                   <h6 class="card-title mb-1">En Progreso</h6>
-                  <h3 class="mb-0">6</h3>
+                  <h3 class="mb-0"><%= stats.inProgressProjects %></h3>
                 </div>
                 <div class="ms-3">
                   <i class="bi bi-clock-fill display-6"></i>
@@ -78,7 +78,7 @@
               <div class="d-flex align-items-center">
                 <div class="flex-grow-1">
                   <h6 class="card-title mb-1">Requisitos Total</h6>
-                  <h3 class="mb-0">247</h3>
+                  <h3 class="mb-0"><%= stats.totalRequirements %></h3>
                 </div>
                 <div class="ms-3">
                   <i class="bi bi-list-check display-6"></i>
@@ -92,433 +92,159 @@
       <!-- Tarjetas de Proyectos estilo Trello -->
       <div class="row" id="projectsContainer">
         
-        <!-- Proyecto 1 -->
-        <div class="col-lg-4 col-md-6 mb-4 project-card" data-status="in_progress">
-          <div class="card h-100 shadow-sm border-start border-warning border-4">
-            <div class="card-header bg-light">
-              <div class="d-flex justify-content-between align-items-start">
-                <div>
-                  <h6 class="card-title mb-1 fw-bold">Sistema de Gestión de Inventarios</h6>
-                  <small class="text-muted">SGI-2025-001</small>
+        <% if (projects && projects.length > 0) { %>
+          <% projects.forEach(function(project) { %>
+            <div class="col-lg-4 col-md-6 mb-4 project-card" data-status="<%= project.status %>">
+              <div class="card h-100 shadow-sm border-start <%= project.statusInfo.borderColor %> border-4">
+                <div class="card-header bg-light">
+                  <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                      <h6 class="card-title mb-1 fw-bold"><%= project.projectName %></h6>
+                      <small class="text-muted"><%= project.projectCode || 'Sin código' %></small>
+                    </div>
+                    <span class="badge <%= project.statusInfo.badgeColor %>"><%= project.statusInfo.displayName %></span>
+                  </div>
                 </div>
-                <span class="badge bg-warning">En Progreso</span>
-              </div>
-            </div>
-            
-            <div class="card-body">
-              <p class="text-muted small mb-3">
-                Sistema web para control y gestión de inventarios en tiempo real con integración a puntos de venta.
-              </p>
-              
-              <!-- Progreso de Requisitos -->
-              <div class="mb-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="small fw-bold">Progreso de Requisitos</span>
-                  <span class="small text-muted">13/20 (65%)</span>
-                </div>
-                <div class="progress mb-2" style="height: 8px;">
-                  <div class="progress-bar bg-success" style="width: 65%"></div>
-                </div>
-              </div>
+                
+                <div class="card-body">
+                  <p class="text-muted small mb-3">
+                    <%= project.description || 'Sin descripción disponible' %>
+                  </p>
+                  
+                  <!-- Progreso de Requisitos -->
+                  <div class="mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                      <span class="small fw-bold">Progreso de Requisitos</span>
+                      <span class="small text-muted"><%= project.stats.completedRequirements %>/<%= project.stats.totalRequirements %> (<%= project.stats.progressPercentage %>%)</span>
+                    </div>
+                    <div class="progress mb-2" style="height: 8px;">
+                      <div class="progress-bar bg-success" style="width: <%- project.stats.progressPercentage %>%"></div>
+                    </div>
+                  </div>
 
-              <!-- Estadísticas rápidas -->
-              <div class="row text-center mb-3">
-                <div class="col-4">
-                  <div class="border-end">
-                    <div class="fw-bold text-success">13</div>
-                    <small class="text-muted">Completados</small>
+                  <!-- Estadísticas rápidas -->
+                  <div class="row text-center mb-3">
+                    <div class="col-4">
+                      <div class="border-end">
+                        <div class="fw-bold text-success"><%= project.stats.completedRequirements %></div>
+                        <small class="text-muted">Completados</small>
+                      </div>
+                    </div>
+                    <div class="col-4">
+                      <div class="border-end">
+                        <div class="fw-bold text-warning"><%= project.stats.inProgressRequirements %></div>
+                        <small class="text-muted">En Progreso</small>
+                      </div>
+                    </div>
+                    <div class="col-4">
+                      <div class="fw-bold text-danger"><%= project.stats.pendingRequirements %></div>
+                      <small class="text-muted">Pendientes</small>
+                    </div>
                   </div>
-                </div>
-                <div class="col-4">
-                  <div class="border-end">
-                    <div class="fw-bold text-warning">5</div>
-                    <small class="text-muted">En Progreso</small>
-                  </div>
-                </div>
-                <div class="col-4">
-                  <div class="fw-bold text-danger">2</div>
-                  <small class="text-muted">Pendientes</small>
-                </div>
-              </div>
 
-              <!-- Información del proyecto -->
-              <div class="mb-3">
-                <div class="row">
-                  <div class="col-6">
-                    <small class="text-muted d-block">Metodología:</small>
-                    <span class="badge bg-light text-dark">Scrum</span>
+                  <!-- Información del proyecto -->
+                  <div class="mb-3">
+                    <div class="row">
+                      <div class="col-6">
+                        <small class="text-muted d-block">Metodología:</small>
+                        <span class="badge bg-light text-dark"><%= project.methodology || 'No definida' %></span>
+                      </div>
+                      <div class="col-6">
+                        <small class="text-muted d-block">Tecnología:</small>
+                        <span class="badge bg-light text-dark"><%= project.technology || 'No definida' %></span>
+                      </div>
+                    </div>
                   </div>
-                  <div class="col-6">
-                    <small class="text-muted d-block">Tecnología:</small>
-                    <span class="badge bg-light text-dark">Node.js</span>
-                  </div>
-                </div>
-              </div>
 
-              <!-- Equipo -->
-              <div class="mb-3">
-                <small class="text-muted d-block mb-2">Equipo (5 miembros):</small>
-                <div class="d-flex">
-                  <div class="avatar-group">
-                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">JD</div>
-                    <div class="avatar bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">MG</div>
-                    <div class="avatar bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">AR</div>
-                    <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">+2</div>
+                  <!-- Equipo -->
+                  <div class="mb-3">
+                    <small class="text-muted d-block mb-2">Equipo (<%= project.teamInfo.totalMembers %> miembros):</small>
+                    <div class="d-flex">
+                      <div class="avatar-group">
+                        <% if (project.teamInfo.totalMembers > 0) { %>
+                          <% project.teamInfo.displayMembers.forEach(function(member) { %>
+                            <div class="avatar <%= member.avatarColor %> text-white rounded-circle d-flex align-items-center justify-content-center me-1" 
+                                 style="width: 32px; height: 32px; font-size: 12px;" 
+                                 title="<%= member.name %>">
+                              <%= member.initials %>
+                            </div>
+                          <% }); %>
+                          <% if (project.teamInfo.remainingMembers > 0) { %>
+                            <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-1" 
+                                 style="width: 32px; height: 32px; font-size: 12px;">
+                              +<%= project.teamInfo.remainingMembers %>
+                            </div>
+                          <% } %>
+                        <% } else { %>
+                          <small class="text-muted">Sin miembros asignados</small>
+                        <% } %>
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </div>
 
-              <!-- Fechas -->
-              <div class="mb-3">
-                <div class="row">
-                  <div class="col-6">
-                    <small class="text-muted d-block">Inicio:</small>
-                    <small class="fw-bold">15/09/2025</small>
-                  </div>
-                  <div class="col-6">
-                    <small class="text-muted d-block">Finalización:</small>
-                    <small class="fw-bold">15/12/2025</small>
+                  <!-- Fechas -->
+                  <div class="mb-3">
+                    <div class="row">
+                      <div class="col-6">
+                        <small class="text-muted d-block">Inicio:</small>
+                        <small class="fw-bold"><%= project.formattedDates.startDate || 'No definida' %></small>
+                      </div>
+                      <div class="col-6">
+                        <small class="text-muted d-block">
+                          <% if (project.status === 'completed') { %>Finalizado:<% } else { %>Finalización:<% } %>
+                        </small>
+                        <small class="fw-bold <%= project.status === 'completed' ? 'text-success' : '' %>">
+                          <%= project.formattedDates.endDate || 'No definida' %>
+                        </small>
+                      </div>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
 
-            <div class="card-footer bg-transparent">
-              <div class="d-flex gap-2">
-                <a href="/project/1" class="btn btn-sm btn-outline-primary flex-fill">
-                  <i class="bi bi-eye"></i> Ver Detalles
-                </a>
-                <a href="/project/1/checklist" class="btn btn-sm btn-primary flex-fill">
-                  <i class="bi bi-list-check"></i> Checklist
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Proyecto 2 -->
-        <div class="col-lg-4 col-md-6 mb-4 project-card" data-status="planning">
-          <div class="card h-100 shadow-sm border-start border-info border-4">
-            <div class="card-header bg-light">
-              <div class="d-flex justify-content-between align-items-start">
-                <div>
-                  <h6 class="card-title mb-1 fw-bold">Sistema CRM Corporativo</h6>
-                  <small class="text-muted">CRM-2025-002</small>
-                </div>
-                <span class="badge bg-info">Planificación</span>
-              </div>
-            </div>
-            
-            <div class="card-body">
-              <p class="text-muted small mb-3">
-                Plataforma de gestión de relaciones con clientes, ventas y seguimiento de oportunidades comerciales.
-              </p>
-              
-              <!-- Progreso de Requisitos -->
-              <div class="mb-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="small fw-bold">Progreso de Requisitos</span>
-                  <span class="small text-muted">3/25 (12%)</span>
-                </div>
-                <div class="progress mb-2" style="height: 8px;">
-                  <div class="progress-bar bg-success" style="width: 12%"></div>
-                </div>
-              </div>
-
-              <!-- Estadísticas rápidas -->
-              <div class="row text-center mb-3">
-                <div class="col-4">
-                  <div class="border-end">
-                    <div class="fw-bold text-success">3</div>
-                    <small class="text-muted">Completados</small>
-                  </div>
-                </div>
-                <div class="col-4">
-                  <div class="border-end">
-                    <div class="fw-bold text-warning">2</div>
-                    <small class="text-muted">En Progreso</small>
-                  </div>
-                </div>
-                <div class="col-4">
-                  <div class="fw-bold text-danger">20</div>
-                  <small class="text-muted">Pendientes</small>
-                </div>
-              </div>
-
-              <!-- Información del proyecto -->
-              <div class="mb-3">
-                <div class="row">
-                  <div class="col-6">
-                    <small class="text-muted d-block">Metodología:</small>
-                    <span class="badge bg-light text-dark">Kanban</span>
-                  </div>
-                  <div class="col-6">
-                    <small class="text-muted d-block">Tecnología:</small>
-                    <span class="badge bg-light text-dark">React</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Equipo -->
-              <div class="mb-3">
-                <small class="text-muted d-block mb-2">Equipo (8 miembros):</small>
-                <div class="d-flex">
-                  <div class="avatar-group">
-                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">LM</div>
-                    <div class="avatar bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">CP</div>
-                    <div class="avatar bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">AS</div>
-                    <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">+5</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Fechas -->
-              <div class="mb-3">
-                <div class="row">
-                  <div class="col-6">
-                    <small class="text-muted d-block">Inicio:</small>
-                    <small class="fw-bold">01/10/2025</small>
-                  </div>
-                  <div class="col-6">
-                    <small class="text-muted d-block">Finalización:</small>
-                    <small class="fw-bold">30/03/2026</small>
+                <div class="card-footer bg-transparent">
+                  <div class="d-flex gap-2">
+                    <a href="/project/<%= project._id %>" class="btn btn-sm btn-outline-primary flex-fill">
+                      <i class="bi bi-eye"></i> Ver Detalles
+                    </a>
+                    <% if (project.status === 'completed') { %>
+                      <a href="/project/<%= project._id %>/report" class="btn btn-sm btn-success flex-fill">
+                        <i class="bi bi-file-earmark-text"></i> Reporte
+                      </a>
+                    <% } else if (project.status === 'review') { %>
+                      <a href="/project/<%= project._id %>/checklist" class="btn btn-sm btn-danger flex-fill">
+                        <i class="bi bi-exclamation-triangle"></i> Revisar
+                      </a>
+                    <% } else { %>
+                      <a href="/project/<%= project._id %>/checklist" class="btn btn-sm btn-primary flex-fill">
+                        <i class="bi bi-list-check"></i> Checklist
+                      </a>
+                    <% } %>
                   </div>
                 </div>
               </div>
             </div>
-
-            <div class="card-footer bg-transparent">
-              <div class="d-flex gap-2">
-                <a href="/project/2" class="btn btn-sm btn-outline-primary flex-fill">
-                  <i class="bi bi-eye"></i> Ver Detalles
-                </a>
-                <a href="/project/2/checklist" class="btn btn-sm btn-primary flex-fill">
-                  <i class="bi bi-list-check"></i> Checklist
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Proyecto 3 -->
-        <div class="col-lg-4 col-md-6 mb-4 project-card" data-status="completed">
-          <div class="card h-100 shadow-sm border-start border-success border-4">
-            <div class="card-header bg-light">
-              <div class="d-flex justify-content-between align-items-start">
-                <div>
-                  <h6 class="card-title mb-1 fw-bold">App Móvil de Delivery</h6>
-                  <small class="text-muted">APP-2024-015</small>
-                </div>
-                <span class="badge bg-success">Completado</span>
-              </div>
-            </div>
-            
-            <div class="card-body">
-              <p class="text-muted small mb-3">
-                Aplicación móvil para pedidos y entregas a domicilio con seguimiento en tiempo real.
-              </p>
-              
-              <!-- Progreso de Requisitos -->
-              <div class="mb-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="small fw-bold">Progreso de Requisitos</span>
-                  <span class="small text-muted">18/18 (100%)</span>
-                </div>
-                <div class="progress mb-2" style="height: 8px;">
-                  <div class="progress-bar bg-success" style="width: 100%"></div>
-                </div>
-              </div>
-
-              <!-- Estadísticas rápidas -->
-              <div class="row text-center mb-3">
-                <div class="col-4">
-                  <div class="border-end">
-                    <div class="fw-bold text-success">18</div>
-                    <small class="text-muted">Completados</small>
-                  </div>
-                </div>
-                <div class="col-4">
-                  <div class="border-end">
-                    <div class="fw-bold text-warning">0</div>
-                    <small class="text-muted">En Progreso</small>
-                  </div>
-                </div>
-                <div class="col-4">
-                  <div class="fw-bold text-danger">0</div>
-                  <small class="text-muted">Pendientes</small>
-                </div>
-              </div>
-
-              <!-- Información del proyecto -->
-              <div class="mb-3">
-                <div class="row">
-                  <div class="col-6">
-                    <small class="text-muted d-block">Metodología:</small>
-                    <span class="badge bg-light text-dark">Ágil</span>
-                  </div>
-                  <div class="col-6">
-                    <small class="text-muted d-block">Tecnología:</small>
-                    <span class="badge bg-light text-dark">Flutter</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Equipo -->
-              <div class="mb-3">
-                <small class="text-muted d-block mb-2">Equipo (6 miembros):</small>
-                <div class="d-flex">
-                  <div class="avatar-group">
-                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">RP</div>
-                    <div class="avatar bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">MT</div>
-                    <div class="avatar bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">DL</div>
-                    <div class="avatar bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">+3</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Fechas -->
-              <div class="mb-3">
-                <div class="row">
-                  <div class="col-6">
-                    <small class="text-muted d-block">Inicio:</small>
-                    <small class="fw-bold">01/06/2025</small>
-                  </div>
-                  <div class="col-6">
-                    <small class="text-muted d-block">Finalizado:</small>
-                    <small class="fw-bold text-success">20/08/2025</small>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card-footer bg-transparent">
-              <div class="d-flex gap-2">
-                <a href="/project/3" class="btn btn-sm btn-outline-primary flex-fill">
-                  <i class="bi bi-eye"></i> Ver Detalles
-                </a>
-                <a href="/project/3/report" class="btn btn-sm btn-success flex-fill">
-                  <i class="bi bi-file-earmark-text"></i> Reporte
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Proyecto 4 -->
-        <div class="col-lg-4 col-md-6 mb-4 project-card" data-status="review">
-          <div class="card h-100 shadow-sm border-start border-danger border-4">
-            <div class="card-header bg-light">
-              <div class="d-flex justify-content-between align-items-start">
-                <div>
-                  <h6 class="card-title mb-1 fw-bold">Portal de E-learning</h6>
-                  <small class="text-muted">EDU-2025-003</small>
-                </div>
-                <span class="badge bg-danger">En Revisión</span>
-              </div>
-            </div>
-            
-            <div class="card-body">
-              <p class="text-muted small mb-3">
-                Plataforma educativa con cursos online, evaluaciones automáticas y seguimiento de progreso.
-              </p>
-              
-              <!-- Progreso de Requisitos -->
-              <div class="mb-3">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                  <span class="small fw-bold">Progreso de Requisitos</span>
-                  <span class="small text-muted">28/32 (87%)</span>
-                </div>
-                <div class="progress mb-2" style="height: 8px;">
-                  <div class="progress-bar bg-success" style="width: 87%"></div>
-                </div>
-              </div>
-
-              <!-- Estadísticas rápidas -->
-              <div class="row text-center mb-3">
-                <div class="col-4">
-                  <div class="border-end">
-                    <div class="fw-bold text-success">28</div>
-                    <small class="text-muted">Completados</small>
-                  </div>
-                </div>
-                <div class="col-4">
-                  <div class="border-end">
-                    <div class="fw-bold text-warning">3</div>
-                    <small class="text-muted">En Revisión</small>
-                  </div>
-                </div>
-                <div class="col-4">
-                  <div class="fw-bold text-danger">1</div>
-                  <small class="text-muted">Pendientes</small>
-                </div>
-              </div>
-
-              <!-- Información del proyecto -->
-              <div class="mb-3">
-                <div class="row">
-                  <div class="col-6">
-                    <small class="text-muted d-block">Metodología:</small>
-                    <span class="badge bg-light text-dark">Cascada</span>
-                  </div>
-                  <div class="col-6">
-                    <small class="text-muted d-block">Tecnología:</small>
-                    <span class="badge bg-light text-dark">Laravel</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Equipo -->
-              <div class="mb-3">
-                <small class="text-muted d-block mb-2">Equipo (4 miembros):</small>
-                <div class="d-flex">
-                  <div class="avatar-group">
-                    <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">JC</div>
-                    <div class="avatar bg-success text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">AV</div>
-                    <div class="avatar bg-info text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">PM</div>
-                    <div class="avatar bg-warning text-white rounded-circle d-flex align-items-center justify-content-center me-1" style="width: 32px; height: 32px; font-size: 12px;">NS</div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Fechas -->
-              <div class="mb-3">
-                <div class="row">
-                  <div class="col-6">
-                    <small class="text-muted d-block">Inicio:</small>
-                    <small class="fw-bold">01/07/2025</small>
-                  </div>
-                  <div class="col-6">
-                    <small class="text-muted d-block">Finalización:</small>
-                    <small class="fw-bold">30/11/2025</small>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="card-footer bg-transparent">
-              <div class="d-flex gap-2">
-                <a href="/project/4" class="btn btn-sm btn-outline-primary flex-fill">
-                  <i class="bi bi-eye"></i> Ver Detalles
-                </a>
-                <a href="/project/4/checklist" class="btn btn-sm btn-danger flex-fill">
-                  <i class="bi bi-exclamation-triangle"></i> Revisar
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-
+          <% }); %>
+        <% } %>
       </div>
 
       <!-- Mensaje cuando no hay proyectos -->
-      <div class="text-center py-5 d-none" id="emptyState">
-        <i class="bi bi-folder-x display-1 text-muted"></i>
-        <h4 class="mt-3 text-muted">No hay proyectos registrados</h4>
-        <p class="text-muted">Comienza creando tu primer proyecto de revisión</p>
-        <a href="/registro" class="btn btn-primary">
-          <i class="bi bi-plus-circle"></i> Crear Primer Proyecto
-        </a>
-      </div>
+      <% if (!projects || projects.length === 0) { %>
+        <div class="text-center py-5" id="emptyState">
+          <i class="bi bi-folder-x display-1 text-muted"></i>
+          <h4 class="mt-3 text-muted">No hay proyectos registrados</h4>
+          <p class="text-muted">Comienza creando tu primer proyecto de revisión</p>
+          <a href="/registro" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Crear Primer Proyecto
+          </a>
+        </div>
+      <% } %>
+
+      <!-- Mostrar mensaje de error si existe -->
+      <% if (error) { %>
+        <div class="alert alert-danger" role="alert">
+          <i class="bi bi-exclamation-triangle"></i> <%= error %>
+        </div>
+      <% } %>
     </div>
   </div>
 </div>
